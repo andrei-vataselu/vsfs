@@ -4,7 +4,7 @@ from typer.testing import CliRunner
 
 from vsfs.main import app
 
-runner = CliRunner(mix_stderr=True)
+runner = CliRunner()
 
 
 def test_unknown_command_suggests_scan() -> None:
