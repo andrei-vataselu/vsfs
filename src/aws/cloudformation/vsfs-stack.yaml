@@ -1,0 +1,50 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Minimal VSFS infrastructure stack (placeholder).
+
+Parameters:
+  TenantId:
+    Type: String
+    Description: VSFS tenant identifier
+  EnvironmentName:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+  Neo4jSecretArn:
+    Type: String
+    Default: ""
+    Description: Optional Secrets Manager ARN for Neo4j credentials
+
+Conditions:
+  HasNeo4jSecret: !Not [!Equals [!Ref Neo4jSecretArn, ""]]
+
+Resources:
+  VsfsMetadataTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Sub "vsfs-${TenantId}-${EnvironmentName}-metadata"
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      Tags:
+        - Key: vsfs:tenant
+          Value: !Ref TenantId
+        - Key: vsfs:environment
+          Value: !Ref EnvironmentName
+
+Outputs:
+  MetadataTableName:
+    Description: DynamoDB table for VSFS metadata
+    Value: !Ref VsfsMetadataTable
+  StackTenant:
+    Value: !Ref TenantId

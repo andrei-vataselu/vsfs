@@ -1,0 +1,18 @@
+catalog:
+  valid_statuses:
+    - implemented
+    - stub
+    - planned
+  fallback_domain: other
+  prefix_rules:
+    - prefix: "aws "
+      domain: infra
+    - prefix: "neo4j "
+      domain: infra
+  suggestion:
+    max_matches: 3
+    cutoff: 0.55
+  status_styles:
+    implemented: green
+    stub: yellow
+    planned: dim cyan

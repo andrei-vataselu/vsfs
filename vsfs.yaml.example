@@ -1,0 +1,72 @@
+# Copy to vsfs.yaml, set VSFS_CONFIG, or run: vsfs setup
+
+tenant:
+  id: acme-corp
+  name: Acme Corporation
+
+storage:
+  neo4j:
+    uri: bolt://localhost:7687
+    user: neo4j
+    password_env: NEO4J_PASSWORD
+    database: neo4j
+
+memory:
+  enabled: true
+  embedding_model: amazon.titan-embed-text-v2:0
+  max_context_tokens: 8192
+
+repos:
+  - name: payments-api
+    path: ./repos/payments-api
+    scanners:
+      - python
+      - openapi
+    default_branch: main
+  - name: web-client
+    path: ./repos/web-client
+    scanners:
+      - typescript
+    default_branch: main
+
+monitors:
+  watch:
+    interval_minutes: 15
+  scan:
+    cron: "0 6 * * *"
+
+agents:
+  bedrock_region: us-east-1
+  default_model_id: anthropic.claude-3-5-sonnet-20241022-v2:0
+  agents:
+    - id: code
+      enabled: true
+      tools:
+        - repo_search
+        - graph_query
+    - id: dbt
+      enabled: true
+      tools:
+        - dbt_manifest
+    - id: snowflake
+      enabled: false
+      tools:
+        - snowflake_lineage
+
+aws:
+  account_id: "123456789012"
+  profile: vsfs-dev
+  deploy:
+    enabled: false
+    region: us-east-1
+    stack_name: vsfs-acme-dev
+    template_path: src/aws/cloudformation/vsfs-stack.yaml
+    parameters:
+      TenantId: acme-corp
+      EnvironmentName: dev
+      Neo4jSecretArn: ""
+    capabilities:
+      - CAPABILITY_IAM
+    tags:
+      project: vsfs
+      cost-center: platform

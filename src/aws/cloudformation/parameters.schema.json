@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vsfs.dev/schemas/cloudformation-parameters.json",
+  "title": "VSFS CloudFormation Deploy Parameters",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["TenantId"],
+  "properties": {
+    "TenantId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "VSFS tenant identifier used in resource names"
+    },
+    "EnvironmentName": {
+      "type": "string",
+      "enum": ["dev", "staging", "prod"],
+      "default": "dev"
+    },
+    "Neo4jSecretArn": {
+      "type": "string",
+      "default": "",
+      "description": "Optional Secrets Manager ARN for Neo4j credentials"
+    }
+  }
+}

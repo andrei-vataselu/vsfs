@@ -1,0 +1,18 @@
+profiles:
+  dev:
+    tenant_id: dev-local
+    tenant_name: Dev Local
+    neo4j_uri: bolt://localhost:7687
+    aws_deploy_enabled: false
+    aws_region: us-east-1
+    stack_name: vsfs-dev-local
+    environment_name: dev
+
+defaults:
+  tenant_id: my-tenant
+  tenant_name: null
+  neo4j_uri: bolt://localhost:7687
+  aws_deploy_enabled: false
+  aws_region: us-east-1
+  stack_name: null
+  environment_name: dev

@@ -1,0 +1,106 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.so
+.Python
+
+# Distribution / packaging
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+pip-wheel-metadata/
+*.whl
+
+# Virtual environments (local paths may contain usernames)
+.venv/
+.venv-*/
+venv/
+ENV/
+env/
+
+# Hatch / VCS dynamic version (generated at build or editable install)
+src/vsfs/_version.py
+
+# VSFS local config & secrets
+vsfs.yaml
+vsfs.yml
+**/vsfs.yaml
+**/vsfs.yml
+!vsfs.yaml.example
+vsfs.local.yaml
+**/*.local.yaml
+**/*.local.yml
+.env
+.env.*
+!.env.example
+!**/.env.example
+dev/.env
+dev/vsfs.yaml
+src/dev/.env
+src/dev/vsfs.yaml
+
+# Testing & quality tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.hypothesis/
+.nox/
+.tox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+*.cover
+
+# Logs & temp files
+*.log
+logs/
+*.tmp
+*.temp
+*.bak
+*~
+
+# IDE / editor
+.idea/
+.vscode/
+.cursor/
+*.swp
+*.swo
+*.sublime-project
+*.sublime-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# AWS packaging artifacts
+aws/packaged/
+src/aws/packaged/
+*.zip
+
+# Local Docker overrides (optional per-machine compose tweaks)
+docker-compose.override.yml
+docker-compose.override.yaml
+
+# Scaffold helpers
+_scaffold_part*.py
