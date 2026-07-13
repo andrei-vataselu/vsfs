@@ -2,7 +2,11 @@
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - "release/v*"
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -11,7 +15,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -30,12 +34,139 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Install dependencies
         run: pip install -e .
-      - name: Generate docs
-        run: python src/scripts/generate-docs.py
+      - name: Build versioned docs site
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p _site/branches _site/releases
+
+          branch_entries=""
+          release_entries=""
+
+          branch_path_slug() {
+            local raw="$1"
+            raw="${raw//\//--}"
+            raw="${raw// /-}"
+            raw="${raw//_/--}"
+            echo "$raw"
+          }
+
+          build_ref_docs() {
+            local ref="$1"
+            local target="$2"
+            local worktree_dir
+            worktree_dir="$(mktemp -d)"
+
+            git worktree add --detach "$worktree_dir" "$ref"
+            (
+              cd "$worktree_dir"
+              python src/scripts/generate-docs.py
+            )
+
+            mkdir -p "_site/$target"
+            cp "$worktree_dir/docs/index.html" "_site/$target/index.html"
+            cp "$worktree_dir/docs/STATUS.md" "_site/$target/STATUS.md"
+            cp -R "$worktree_dir/docs/commands" "_site/$target/commands"
+            cp -R "$worktree_dir/docs/static" "_site/$target/static"
+
+            git worktree remove "$worktree_dir" --force
+            rm -rf "$worktree_dir"
+          }
+
+          build_ref_docs "origin/main" "latest"
+          build_ref_docs "origin/main" "branches/main"
+          branch_entries="$branch_entries<li><a href=\"./branches/main/\">main</a></li>"
+
+          release_refs=$(git for-each-ref --format='%(refname:short)' refs/remotes/origin/release/v*)
+          if [ -n "$release_refs" ]; then
+            latest_release_ref=""
+            while IFS= read -r ref; do
+              [ -z "$ref" ] && continue
+              branch_name="${ref#origin/}"
+              branch_slug="$(branch_path_slug "$branch_name")"
+              build_ref_docs "$ref" "branches/$branch_slug"
+              branch_entries="$branch_entries<li><a href=\"./branches/$branch_slug/\">$branch_name</a></li>"
+              latest_release_ref="$ref"
+            done <<< "$release_refs"
+
+            latest_release_branch="${latest_release_ref#origin/}"
+            latest_release_slug="$(branch_path_slug "$latest_release_branch")"
+            mkdir -p "_site/latest-release"
+            cp "_site/branches/$latest_release_slug/index.html" "_site/latest-release/index.html"
+            cp "_site/branches/$latest_release_slug/STATUS.md" "_site/latest-release/STATUS.md"
+            cp -R "_site/branches/$latest_release_slug/commands" "_site/latest-release/commands"
+            cp -R "_site/branches/$latest_release_slug/static" "_site/latest-release/static"
+          fi
+
+          if [ "${GITHUB_EVENT_NAME}" = "release" ] && [ -n "${{ github.event.release.tag_name }}" ]; then
+            tag="${{ github.event.release.tag_name }}"
+            build_ref_docs "$tag" "releases/$tag"
+            release_entries="$release_entries<li><a href=\"./releases/$tag/\">$tag</a></li>"
+          fi
+
+          cat > _site/index.html <<'EOF'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            <title>VSFS Docs Versions</title>
+            <style>
+              body { font-family: "Segoe UI", sans-serif; margin: 2rem auto; max-width: 900px; line-height: 1.5; padding: 0 1rem; }
+              h1 { margin-bottom: 0.25rem; }
+              .muted { color: #586069; }
+              .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+              .card { border: 1px solid #d0d7de; border-radius: 10px; padding: 1rem; }
+              ul { margin: 0.5rem 0 0; padding-left: 1.2rem; }
+              a { color: #0969da; text-decoration: none; }
+              a:hover { text-decoration: underline; }
+            </style>
+          </head>
+          <body>
+            <h1>VSFS Docs Versions</h1>
+            <p class="muted">Stable links for latest, release, branch, and tag-based documentation.</p>
+            <div class="grid">
+              <section class="card">
+                <h2>Fixed pointers</h2>
+                <ul>
+                  <li><a href="./latest/">latest (main)</a></li>
+                  <li><a href="./latest-release/">latest release branch</a></li>
+                </ul>
+              </section>
+              <section class="card">
+                <h2>Branch docs</h2>
+                <ul>
+                  __BRANCH_LINKS__
+                </ul>
+              </section>
+              <section class="card">
+                <h2>Release tag docs</h2>
+                <ul>
+                  __RELEASE_LINKS__
+                </ul>
+              </section>
+            </div>
+          </body>
+          </html>
+          EOF
+
+          if [ -z "$branch_entries" ]; then
+            branch_entries="<li>No branches available</li>"
+          fi
+
+          if [ -z "$release_entries" ]; then
+            release_entries="<li>No release-tag docs generated yet in this run</li>"
+          fi
+
+          branch_escaped=$(printf '%s' "$branch_entries" | sed 's/[&/]/\\&/g')
+          release_escaped=$(printf '%s' "$release_entries" | sed 's/[&/]/\\&/g')
+          sed -i "s/__BRANCH_LINKS__/$branch_escaped/" _site/index.html
+          sed -i "s/__RELEASE_LINKS__/$release_escaped/" _site/index.html
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: docs
+          path: _site
 
   deploy:
     needs: build

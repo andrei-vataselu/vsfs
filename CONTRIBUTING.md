@@ -27,22 +27,27 @@ Contributor-only CLI hints:
 
 ## Command registry and docs
 
-CLI implementation status lives in `src/vsfs/data/command-registry.yaml` (single source of truth). After changing commands or status, push to `main` — the [Docs workflow](.github/workflows/docs.yml) regenerates and publishes the site to [GitHub Pages](https://andrei-vataselu.github.io/Version-Shift-Forecasting-System/).
-
 Generated docs files (`docs/index.html`, `docs/STATUS.md`, `docs/.nojekyll`) are CI-owned artifacts and should not be committed from local development.
 
 ## Branching and releases
 
-Never add `Co-authored-by: Cursor` (or any Cursor agent trailer) to commits. CI rejects those trailers on every run.
-
-| Branch | Purpose |
-| --- | --- |
-| `main` | Development — docs deploy here automatically |
+| Branch       | Purpose                                                                            |
+| ------------ | ---------------------------------------------------------------------------------- |
+| `main`       | Development — docs deploy here automatically                                       |
 | `release/v*` | Production — e.g. `release/v1.0.0` creates tag `v1.0.0`, GitHub release, and wheel |
 
 **Production release:** push a branch named `release/vMAJOR.MINOR.PATCH` (example for testing: `release/v0.0.1`). CI must pass first; then the [Release workflow](.github/workflows/release.yml) tags the commit and publishes the GitHub release with the wheel.
 
-**Docs:** [GitHub Pages](https://andrei-vataselu.github.io/Version-Shift-Forecasting-System/) rebuild on `main` pushes and show the latest `release/v*` version automatically.
+**Docs:** [GitHub Pages](https://andrei-vataselu.github.io/Version-Shift-Forecasting-System/) rebuild on `main` and `release/v*` pushes, plus published GitHub releases, and show the latest `release/v*` version automatically.
+
+Versioned docs URLs:
+
+- latest main docs: `https://andrei-vataselu.github.io/Version-Shift-Forecasting-System/latest/`
+- latest release-branch docs: `https://andrei-vataselu.github.io/Version-Shift-Forecasting-System/latest-release/`
+- versions index page: `https://andrei-vataselu.github.io/Version-Shift-Forecasting-System/`
+- branch docs: `https://andrei-vataselu.github.io/Version-Shift-Forecasting-System/branches/<branch-slug>/`
+  - branch slug format: `/` -> `--` (example: `release/v1.0.0` -> `release--v1.0.0`)
+- published release tag docs: `https://andrei-vataselu.github.io/Version-Shift-Forecasting-System/releases/<tag>/`
 
 Validate a version locally:
 
