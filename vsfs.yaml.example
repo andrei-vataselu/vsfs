@@ -21,7 +21,7 @@ repos:
     path: ./repos/payments-api
     scanners:
       - python
-      - openapi
+      - zensical
     default_branch: main
   - name: web-client
     path: ./repos/web-client

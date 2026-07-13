@@ -98,6 +98,11 @@ aws/packaged/
 src/aws/packaged/
 *.zip
 
+# Generated docs artifacts (produced by CI)
+docs/index.html
+docs/STATUS.md
+docs/.nojekyll
+
 # Local Docker overrides (optional per-machine compose tweaks)
 docker-compose.override.yml
 docker-compose.override.yaml

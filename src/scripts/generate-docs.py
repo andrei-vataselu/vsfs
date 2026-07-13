@@ -55,9 +55,16 @@ def _command_card(record: CommandRecord) -> str:
     command = html.escape(record.command)
     description = html.escape(record.description)
     slug = _slug(record.command)
+    search_text = html.escape(
+        f"{record.domain} {record.command} {record.status} {record.description} {record.notes or ''}"
+    )
     parts = [
-        f'    <article class="command-card status-{status}" id="cmd-{slug}">',
-        "      <header>",
+        (
+            f'    <article class="command-card status-{status}" id="cmd-{slug}" '
+            f'data-domain="{html.escape(record.domain)}" data-status="{status}" '
+            f'data-search="{search_text}">'
+        ),
+        "      <header class=\"card-header\">",
         f'        <code class="command-name">vsfs {command}</code>',
         f'        <span class="status-badge">{status}</span>',
         "      </header>",
@@ -75,11 +82,15 @@ def _command_card(record: CommandRecord) -> str:
 def _domain_section(domain: DomainDefinition, records: list[CommandRecord]) -> str:
     domain_id = html.escape(domain.id)
     label = html.escape(domain.label)
+    count = len(records)
     cards = "\n".join(_command_card(record) for record in records)
     return f"""
-      <section class="domain-section" id="domain-{domain_id}">
-        <h2>{label}</h2>
-        <p class="domain-desc">Commands in the <strong>{domain_id}</strong> domain.</p>
+      <section class="domain-section" id="domain-{domain_id}" data-domain-section="{domain_id}">
+        <header class="domain-header">
+          <h2>{label}</h2>
+          <span class="domain-count">{count} command{'s' if count != 1 else ''}</span>
+        </header>
+        <p class="domain-desc">Zensical domain: <strong>{domain_id}</strong></p>
         <div class="command-list">
 {cards}
         </div>
@@ -94,12 +105,17 @@ def build_index_html(records: list[CommandRecord], domains: list[DomainDefinitio
 
     toc_items = []
     sections = []
+    total = 0
     for domain in domains:
         domain_records = by_domain.get(domain.id, [])
         if not domain_records:
             continue
+        total += len(domain_records)
         toc_items.append(
-            f'<li><a href="#domain-{html.escape(domain.id)}">{html.escape(domain.label)}</a></li>'
+            (
+                f'<li><a href="#domain-{html.escape(domain.id)}" data-domain-link="{html.escape(domain.id)}">'
+                f'{html.escape(domain.label)}</a></li>'
+            )
         )
         sections.append(_domain_section(domain, domain_records))
 
@@ -112,50 +128,71 @@ def build_index_html(records: list[CommandRecord], domains: list[DomainDefinitio
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="color-scheme" content="light dark" />
-  <title>VSFS CLI Reference</title>
+  <title>Zensical Command Center</title>
   <link rel="stylesheet" href="./static/docs.css" />
   <script src="./static/docs.js" defer></script>
 </head>
 <body>
-  <header class="site-header">
+  <header class="site-header" id="top">
+    <div class="zen-gradient"></div>
     <div class="container">
       <div class="brand-block">
-        <h1>VSFS CLI</h1>
-        <p>Version Shift Forecasting System — command-line reference</p>
+        <p class="eyebrow">Zensical UI</p>
+        <h1>Zensical Command Center</h1>
+        <p>CLI intelligence surface for VSFS domains, command states, and rollout signal.</p>
       </div>
       <div class="header-actions">
         <span class="version-pill">{version_label}</span>
-        <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Toggle color theme">Dark mode</button>
+        <a class="jump-link" href="#command-canvas">Explore commands</a>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <section class="hero">
-      <h2>Command reference</h2>
+    <section class="hero-panel">
+      <div>
+      <h2>Operational view of the VSFS CLI</h2>
       <p>
-        VSFS is a <strong>CLI tool</strong> for detecting API changes, mapping impact across your codebase,
-        and working with graph storage and agents. Install with <code>pip install vsfs</code>, then run
-        <code>vsfs &lt;command&gt; --help</code> for flags and examples.
+        Zensical unifies command discovery, release readiness, and implementation status in one interface.
+        Install with <code>pip install vsfs</code>, then run <code>vsfs &lt;command&gt; --help</code> for command options.
       </p>
-      <p style="margin-top:0.75rem;color:var(--text-muted);font-size:0.92rem;">{release_note}</p>
+      <p class="release-note">{release_note}</p>
+      </div>
+      <dl class="stats-grid" aria-label="Command stats">
+        <div><dt>Total commands</dt><dd>{total}</dd></div>
+        <div><dt>Domains</dt><dd>{len([d for d in domains if by_domain.get(d.id)])}</dd></div>
+        <div><dt>Artifact</dt><dd>CLI catalog</dd></div>
+      </dl>
     </section>
 
-    <div class="layout">
-      <nav class="toc" aria-label="Domains">
-        <h3>Domains</h3>
-        <ul>{"".join(toc_items)}</ul>
-      </nav>
-      <div class="content">
+    <section class="command-canvas" id="command-canvas">
+      <aside class="control-rail" aria-label="Filters">
+        <h3>Filters</h3>
+        <label class="search-label" for="command-search">Search</label>
+        <input id="command-search" type="search" placeholder="search commands, notes, domains" />
+        <label class="search-label" for="status-filter">Status</label>
+        <select id="status-filter">
+          <option value="all">All statuses</option>
+          <option value="implemented">Implemented</option>
+          <option value="stub">Stub</option>
+          <option value="planned">Planned</option>
+        </select>
+        <h4>Domains</h4>
+        <ul class="domain-links">{"".join(toc_items)}</ul>
+      </aside>
+      <div class="content-grid">
+        <div class="content-header">
+          <h3>Command registry</h3>
+          <span id="visible-count">{total} visible</span>
+        </div>
         {"".join(sections)}
       </div>
-    </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      <p>VSFS {footer_version} · development docs from <code>main</code> · MIT License</p>
+      <p>Zensical UI · VSFS {footer_version} · development docs from <code>main</code> · MIT License</p>
     </div>
   </footer>
 </body>
@@ -201,9 +238,9 @@ def main() -> None:
     )
     (DOCS_DIR / "STATUS.md").write_text(build_status_md(records), encoding="utf-8")
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
-    legacy_openapi = DOCS_DIR / "openapi.yaml"
-    if legacy_openapi.exists():
-        legacy_openapi.unlink()
+    legacy_zensical = DOCS_DIR / "zensical.yaml"
+    if legacy_zensical.exists():
+        legacy_zensical.unlink()
     print(f"Wrote CLI docs under {DOCS_DIR} (version {package_version()})")
 
 

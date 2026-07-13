@@ -25,11 +25,12 @@ def test_generate_docs_produces_cli_site(tmp_path: Path) -> None:
     index_path = tmp_path / "index.html"
     assert index_path.is_file()
     html = index_path.read_text(encoding="utf-8")
-    assert "VSFS CLI" in html
-    assert "command-line reference" in html
+    assert "Zensical Command Center" in html
+    assert "Zensical UI" in html
     assert "vsfs setup" in html
     assert "swagger" not in html.lower()
-    assert "openapi" not in html.lower()
+    assert "id=\"command-search\"" in html
+    assert "id=\"status-filter\"" in html
     assert "release/v" in html or "no <code>release/v*</code>" in html
     assert (tmp_path / "STATUS.md").is_file()
-    assert not (tmp_path / "openapi.yaml").exists()
+    assert not (tmp_path / "zensical.yaml").exists()

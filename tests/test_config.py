@@ -15,7 +15,7 @@ def test_load_example_yaml() -> None:
     assert cfg.tenant.id == "acme-corp"
     assert cfg.storage.neo4j.uri.startswith("bolt://")
     assert len(cfg.repos) == 2
-    assert cfg.repos[0].scanners == ["python", "openapi"]
+    assert cfg.repos[0].scanners == ["python", "zensical"]
     assert cfg.aws.deploy.stack_name == "vsfs-acme-dev"
 
 

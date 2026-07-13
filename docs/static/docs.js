@@ -1,33 +1,44 @@
 (function () {
-  const storageKey = "vsfs-docs-theme";
-  const root = document.documentElement;
-  const toggle = document.getElementById("theme-toggle");
+  const searchInput = document.getElementById("command-search");
+  const statusFilter = document.getElementById("status-filter");
+  const visibleCount = document.getElementById("visible-count");
+  const cards = Array.from(document.querySelectorAll(".command-card"));
+  const sections = Array.from(document.querySelectorAll(".domain-section"));
 
-  function preferredTheme() {
-    const stored = localStorage.getItem(storageKey);
-    if (stored === "light" || stored === "dark") {
-      return stored;
-    }
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
+  function update() {
+    const query = (searchInput && searchInput.value ? searchInput.value : "").trim().toLowerCase();
+    const status = statusFilter && statusFilter.value ? statusFilter.value : "all";
+    let visibleCards = 0;
 
-  function applyTheme(theme) {
-    if (theme === "dark") {
-      root.setAttribute("data-theme", "dark");
-      if (toggle) toggle.textContent = "Light mode";
-    } else {
-      root.removeAttribute("data-theme");
-      if (toggle) toggle.textContent = "Dark mode";
-    }
-    localStorage.setItem(storageKey, theme);
-  }
-
-  applyTheme(preferredTheme());
-
-  if (toggle) {
-    toggle.addEventListener("click", function () {
-      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      applyTheme(next);
+    cards.forEach(function (card) {
+      const cardStatus = (card.getAttribute("data-status") || "").toLowerCase();
+      const searchText = (card.getAttribute("data-search") || "").toLowerCase();
+      const matchesStatus = status === "all" || cardStatus === status;
+      const matchesQuery = !query || searchText.indexOf(query) !== -1;
+      const show = matchesStatus && matchesQuery;
+      card.hidden = !show;
+      if (show) {
+        visibleCards += 1;
+      }
     });
+
+    sections.forEach(function (section) {
+      const hasVisibleCards = section.querySelector(".command-card:not([hidden])") !== null;
+      section.hidden = !hasVisibleCards;
+    });
+
+    if (visibleCount) {
+      visibleCount.textContent = visibleCards + " visible";
+    }
   }
+
+  if (searchInput) {
+    searchInput.addEventListener("input", update);
+  }
+
+  if (statusFilter) {
+    statusFilter.addEventListener("change", update);
+  }
+
+  update();
 })();

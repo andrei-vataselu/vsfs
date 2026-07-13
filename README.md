@@ -56,6 +56,8 @@ tests/
 docs/
 ```
 
+Note: `docs/index.html`, `docs/STATUS.md`, and `docs/.nojekyll` are generated in CI; only `docs/static/` source assets are maintained in the repository.
+
 ## License
 
 MIT

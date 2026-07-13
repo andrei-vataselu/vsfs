@@ -29,6 +29,8 @@ Contributor-only CLI hints:
 
 CLI implementation status lives in `src/vsfs/data/command-registry.yaml` (single source of truth). After changing commands or status, push to `main` — the [Docs workflow](.github/workflows/docs.yml) regenerates and publishes the site to [GitHub Pages](https://andrei-vataselu.github.io/Version-Shift-Forecasting-System/).
 
+Generated docs files (`docs/index.html`, `docs/STATUS.md`, `docs/.nojekyll`) are CI-owned artifacts and should not be committed from local development.
+
 ## Branching and releases
 
 Never add `Co-authored-by: Cursor` (or any Cursor agent trailer) to commits. CI rejects those trailers on every run.
@@ -68,4 +70,4 @@ ruff check src tests
 ## Release vs dev packaging
 
 - **Wheel / sdist (PyPI):** `src/vsfs`, root `README.md`, `vsfs.yaml.example`, and packaged data such as `command-registry.yaml`
-- **Repo:** `src/dev/`, `src/aws/`, `src/scripts/`, `tests/`, `CONTRIBUTING.md`, `docs/` (generated), and optional `[contributor]` extras
+- **Repo:** `src/dev/`, `src/aws/`, `src/scripts/`, `tests/`, `CONTRIBUTING.md`, and `docs/static/` (UI assets used by CI docs generation), plus optional `[contributor]` extras
