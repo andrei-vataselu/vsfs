@@ -2,6 +2,7 @@
 
 import importlib.util
 from pathlib import Path
+import re
 
 from vsfs.core.container import reset_container
 
@@ -33,4 +34,13 @@ def test_generate_docs_produces_cli_site(tmp_path: Path) -> None:
     assert "id=\"status-filter\"" in html
     assert "release/v" in html or "no <code>release/v*</code>" in html
     assert (tmp_path / "STATUS.md").is_file()
+    assert (tmp_path / "commands").is_dir()
+    assert (tmp_path / "commands" / "setup.html").is_file()
+
+    setup_html = (tmp_path / "commands" / "setup.html").read_text(encoding="utf-8")
+    assert "vsfs setup" in setup_html
+    assert "Description" in setup_html
+
+    command_links = re.findall(r"href=\"\./commands/[^\"]+\"", html)
+    assert command_links
     assert not (tmp_path / "zensical.yaml").exists()

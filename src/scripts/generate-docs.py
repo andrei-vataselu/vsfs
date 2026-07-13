@@ -29,6 +29,14 @@ def _slug(command: str) -> str:
     return slug or "command"
 
 
+def _command_page_filename(command: str) -> str:
+  return f"{_slug(command)}.html"
+
+
+def _commands_dir() -> Path:
+  return DOCS_DIR / "commands"
+
+
 def _version_label() -> str:
     latest = latest_release_branch_tag()
     if latest:
@@ -65,7 +73,11 @@ def _command_card(record: CommandRecord) -> str:
             f'data-search="{search_text}">'
         ),
         "      <header class=\"card-header\">",
-        f'        <code class="command-name">vsfs {command}</code>',
+      (
+        '        <a class="command-link" '
+        f'href="./commands/{html.escape(_command_page_filename(record.command))}">'
+        f'<code class="command-name">vsfs {command}</code></a>'
+      ),
         f'        <span class="status-badge">{status}</span>',
         "      </header>",
         f'      <p class="description">{description}</p>',
@@ -200,6 +212,81 @@ def build_index_html(records: list[CommandRecord], domains: list[DomainDefinitio
 """
 
 
+def build_command_page(record: CommandRecord) -> str:
+    status = html.escape(record.status)
+    command = html.escape(record.command)
+    domain = html.escape(record.domain)
+    description = html.escape(record.description)
+    footer_version = html.escape(package_version())
+
+    notes_html = ""
+    if record.notes:
+        notes_html = f'<section class="command-detail"><h2>Notes</h2><p>{html.escape(record.notes)}</p></section>'
+
+    planned_html = ""
+    if record.planned_version:
+        planned_html = (
+            '<section class="command-detail">'
+            '<h2>Planned version</h2>'
+            f'<p>v{html.escape(record.planned_version)}</p>'
+            '</section>'
+        )
+
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zensical Command: vsfs {command}</title>
+  <link rel="stylesheet" href="../static/docs.css" />
+</head>
+<body>
+  <header class="site-header" id="top">
+    <div class="zen-gradient"></div>
+    <div class="container">
+      <div class="brand-block">
+        <p class="eyebrow">Zensical UI</p>
+        <h1>vsfs {command}</h1>
+        <p>Command reference page</p>
+      </div>
+      <div class="header-actions">
+        <span class="version-pill">{html.escape(_version_label())}</span>
+        <a class="jump-link" href="../index.html">Back to command directory</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container command-page-main">
+    <section class="hero-panel command-hero">
+      <div>
+        <h2>Description</h2>
+        <p>{description}</p>
+      </div>
+      <dl class="stats-grid" aria-label="Command metadata">
+        <div><dt>Domain</dt><dd>{domain}</dd></div>
+        <div><dt>Status</dt><dd>{status}</dd></div>
+        <div><dt>CLI</dt><dd><code>vsfs {command}</code></dd></div>
+      </dl>
+    </section>
+
+    <section class="command-detail">
+      <h2>Usage</h2>
+      <p>Run <code>vsfs {command} --help</code> for flags and examples.</p>
+    </section>
+    {planned_html}
+    {notes_html}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Zensical UI · VSFS {footer_version} · development docs from <code>main</code> · MIT License</p>
+    </div>
+  </footer>
+</body>
+</html>
+"""
+
+
 def build_status_md(records: list[CommandRecord]) -> str:
     lines = [
         "# VSFS command status",
@@ -230,12 +317,19 @@ def main() -> None:
     container = get_container()
     records = container.command_catalog.list_commands()
     domains = container.domain_registry.list_domains()
+    commands_dir = _commands_dir()
     DOCS_DIR.mkdir(parents=True, exist_ok=True)
+    commands_dir.mkdir(parents=True, exist_ok=True)
     ensure_static_assets()
     (DOCS_DIR / "index.html").write_text(
         build_index_html(records, domains),
         encoding="utf-8",
     )
+    for record in records:
+      (commands_dir / _command_page_filename(record.command)).write_text(
+        build_command_page(record),
+        encoding="utf-8",
+      )
     (DOCS_DIR / "STATUS.md").write_text(build_status_md(records), encoding="utf-8")
     (DOCS_DIR / ".nojekyll").write_text("", encoding="utf-8")
     legacy_zensical = DOCS_DIR / "zensical.yaml"
