@@ -48,16 +48,16 @@ The documentation site lives in `website/` (Astro + Starlight). Its page content
 
 **Production release:** push a branch named `release/vMAJOR.MINOR.PATCH` (example for testing: `release/v0.0.1`). CI must pass first; then the [Release workflow](.github/workflows/release.yml) tags the commit and publishes the GitHub release with the wheel.
 
-**Docs:** [GitHub Pages](https://andrei-vataselu.github.io/Version-Shift-Forecasting-System/) rebuild on `main` and `release/v*` pushes, plus published GitHub releases, and show the latest `release/v*` version automatically.
+**Docs:** [GitHub Pages](https://andrei-vataselu.github.io/vsfs/) rebuild on `main` and `release/v*` pushes, plus published GitHub releases, and show the latest `release/v*` version automatically.
 
 Versioned docs URLs:
 
-- latest main docs: `https://andrei-vataselu.github.io/Version-Shift-Forecasting-System/latest/`
-- latest release-branch docs: `https://andrei-vataselu.github.io/Version-Shift-Forecasting-System/latest-release/`
-- versions index page: `https://andrei-vataselu.github.io/Version-Shift-Forecasting-System/`
-- branch docs: `https://andrei-vataselu.github.io/Version-Shift-Forecasting-System/branches/<branch-slug>/`
+- latest main docs: `https://andrei-vataselu.github.io/vsfs/latest/`
+- latest release-branch docs: `https://andrei-vataselu.github.io/vsfs/latest-release/`
+- versions index page: `https://andrei-vataselu.github.io/vsfs/`
+- branch docs: `https://andrei-vataselu.github.io/vsfs/branches/<branch-slug>/`
   - branch slug format: `/` -> `--` (example: `release/v1.0.0` -> `release--v1.0.0`)
-- published release tag docs: `https://andrei-vataselu.github.io/Version-Shift-Forecasting-System/releases/<tag>/`
+- published release tag docs: `https://andrei-vataselu.github.io/vsfs/releases/<tag>/`
 
 Validate a version locally:
 

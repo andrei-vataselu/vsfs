@@ -51,7 +51,7 @@ class HelpCommandHandler:
 
         more_lines = ["Run vsfs <command> --help for flags and examples."]
         more_lines.append("Repo: https://github.com/andrei-vataselu/vsfs")
-        more_lines.append("Documentation: https://andrei-vataselu.github.io/Version-Shift-Forecasting-System/")
+        more_lines.append("Documentation: https://andrei-vataselu.github.io/vsfs/")
         if dev and contributor_workspace_available():
             readme = contributor_dev_readme_path()
             dev_readme = str(readme) if readme else "src/dev/README.md"

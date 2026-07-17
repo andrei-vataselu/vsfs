@@ -10,7 +10,7 @@ Enterprise CLI for detecting API changes, mapping them to your codebase, and exp
 
 ## Documentation
 
-Live CLI reference: [GitHub Pages](https://andrei-vataselu.github.io/Version-Shift-Forecasting-System/).
+Live CLI reference: [GitHub Pages](https://andrei-vataselu.github.io/vsfs/).
 
 - `main` — development docs (auto-deploy)
 - `release/v*` — production releases (e.g. `release/v1.0.0` → GitHub release `v1.0.0`)

@@ -3,7 +3,7 @@ import { defineConfig } from "astro/config";
 import starlight from "@astrojs/starlight";
 
 // Base path and site are configurable so the same project can be built for the
-// versioned GitHub Pages layout (e.g. DOCS_BASE=/Version-Shift-Forecasting-System/latest).
+// versioned GitHub Pages layout (e.g. DOCS_BASE=/vsfs/latest).
 const base = process.env.DOCS_BASE ?? "/";
 const site = process.env.DOCS_SITE ?? "https://andrei-vataselu.github.io";
 

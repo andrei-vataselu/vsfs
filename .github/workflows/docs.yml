@@ -80,7 +80,7 @@ jobs:
               cd "$worktree_dir"
               python src/scripts/generate-docs.py
               npm --prefix website ci
-              DOCS_BASE="/Version-Shift-Forecasting-System/$target/" npm --prefix website run build
+              DOCS_BASE="/vsfs/$target/" npm --prefix website run build
             )
 
             mkdir -p "_site/$target"
