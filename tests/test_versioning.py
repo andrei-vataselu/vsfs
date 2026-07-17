@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-from vsfs.core import versioning
+from vsfs.helpers import versioning
 
 
 def test_release_build_detects_clean_semver() -> None:

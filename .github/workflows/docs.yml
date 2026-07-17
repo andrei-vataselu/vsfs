@@ -39,6 +39,8 @@ jobs:
           enable-cache: true
       - name: Setup Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: Install dependencies
         run: uv pip install --system -e .
       - name: Build versioned docs site
