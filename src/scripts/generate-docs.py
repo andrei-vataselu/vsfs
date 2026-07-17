@@ -26,11 +26,11 @@ if str(SRC) not in sys.path:
 
 from vsfs.core.container import get_container  # noqa: E402
 from vsfs.core.models import CommandRecord, DomainDefinition  # noqa: E402
-from scripts.release_branches import (  # noqa: E402
+from vsfs.helpers.release_branches import (  # noqa: E402
     latest_release_branch_name,
     latest_release_branch_tag,
 )
-from scripts.versioning import package_version  # noqa: E402
+from vsfs.helpers.versioning import package_version  # noqa: E402
 
 WEBSITE_DIR = ROOT / "website"
 CONTENT_DIR = WEBSITE_DIR / "src" / "content" / "docs"
