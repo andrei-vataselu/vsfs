@@ -78,6 +78,10 @@ jobs:
 
             (
               cd "$worktree_dir"
+              # Regenerate the hatch-vcs version file for THIS ref so the docs show the
+              # real version instead of 0.0.0+unknown. Each worktree is a clean checkout
+              # and src/vsfs/_version.py is gitignored / generated at build time.
+              uv pip install --system --no-deps -e .
               python src/scripts/generate-docs.py
               npm --prefix website ci
               DOCS_BASE="/vsfs/$target/" npm --prefix website run build
