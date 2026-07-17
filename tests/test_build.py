@@ -1,12 +1,14 @@
-﻿def test_build_script_exists() -> None:
+﻿def test_uv_lock_committed_and_wrappers_removed() -> None:
     from pathlib import Path
 
     root = Path(__file__).resolve().parents[1]
+    assert (root / "uv.lock").is_file()
+    assert (root / "pyproject.toml").is_file()
+
     scripts = root / "src" / "scripts"
-    assert (scripts / "build.py").is_file()
-    assert (scripts / "install_release.py").is_file()
-    assert (scripts / "dev_up.py").is_file()
     assert (scripts / "dev_watch.py").is_file()
+    for legacy in ("build.py", "install_release.py", "build_and_run.py", "_paths.py", "tag_release.py"):
+        assert not (scripts / legacy).exists(), f"custom packaging script should be removed: {legacy}"
 
 
 def test_hatch_wheel_packages_only_src_vsfs() -> None:

@@ -1,0 +1,7 @@
+# Astro / Node build artifacts
+node_modules/
+dist/
+.astro/
+
+# Generated docs content (produced by src/scripts/generate-docs.py)
+src/content/docs/

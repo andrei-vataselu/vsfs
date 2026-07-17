@@ -1,0 +1,37 @@
+commands:
+  - command: aws deploy
+    domain: infra
+    status: stub
+    planned_version: "0.2.0"
+    description: Deploy the VSFS CloudFormation stack to AWS.
+    notes: Stub only.
+  - command: aws config
+    domain: infra
+    status: stub
+    planned_version: "0.2.0"
+    description: Show effective AWS deploy settings from vsfs.yaml.
+    notes: Stub only.
+  - command: aws status
+    domain: infra
+    status: stub
+    planned_version: "0.2.0"
+    description: Report CloudFormation stack status for VSFS infrastructure.
+    notes: Stub only.
+  - command: aws destroy
+    domain: infra
+    status: stub
+    planned_version: "0.2.0"
+    description: Tear down the VSFS CloudFormation stack.
+    notes: Stub only.
+  - command: neo4j connect
+    domain: infra
+    status: planned
+    planned_version: "0.3.0"
+    description: Verify and persist Neo4j connectivity from vsfs.yaml.
+    notes: Not yet exposed in the CLI.
+  - command: neo4j status
+    domain: infra
+    status: planned
+    planned_version: "0.3.0"
+    description: Report Neo4j cluster health and graph statistics.
+    notes: Not yet exposed in the CLI.

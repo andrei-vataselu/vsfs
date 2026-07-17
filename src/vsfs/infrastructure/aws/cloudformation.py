@@ -10,8 +10,6 @@ console = cli_console()
 
 
 class CloudFormationDeployer:
-    """CloudFormation deploy adapter (boto3 integration planned)."""
-
     def __init__(self, deploy: AwsDeployConfig) -> None:
         self.deploy = deploy
 

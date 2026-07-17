@@ -7,7 +7,7 @@ import pytest
 from typer.testing import CliRunner
 
 from vsfs.commands.meta.help import render_help_text
-from vsfs.core.environment import (
+from vsfs.helpers.environment import (
     contributor_workspace_available,
     dev_mode_active,
     is_release_install,

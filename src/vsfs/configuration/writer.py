@@ -9,7 +9,6 @@ from vsfs.configuration.schema import VsfsConfig
 
 
 def config_to_mapping(cfg: VsfsConfig) -> dict[str, Any]:
-    """Serialize VsfsConfig to a YAML-friendly dict."""
     data = cfg.model_dump(mode="python", exclude_none=True)
     if not data.get("repos"):
         data["repos"] = []
@@ -20,7 +19,6 @@ def config_to_mapping(cfg: VsfsConfig) -> dict[str, Any]:
 
 
 def write_config(cfg: VsfsConfig, path: Path) -> None:
-    """Persist VsfsConfig to a YAML file."""
     path = path.expanduser().resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = config_to_mapping(cfg)

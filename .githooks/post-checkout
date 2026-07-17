@@ -1,0 +1,17 @@
+#!/bin/sh
+# Auto-sync the uv environment after a branch checkout / switch / clone so the
+# virtualenv always matches pyproject.toml + uv.lock. Never blocks the git op.
+#
+# post-checkout args: <old-ref> <new-ref> <branch-checkout-flag>
+# Only run for branch checkouts (flag 1), not single-file checkouts (flag 0).
+[ "$3" = "1" ] || exit 0
+
+# Make uv discoverable even if it was installed after the shell started.
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) PATH="$HOME/.local/bin:$PATH" ;;
+esac
+export PATH
+
+command -v uv >/dev/null 2>&1 || exit 0
+uv sync || true

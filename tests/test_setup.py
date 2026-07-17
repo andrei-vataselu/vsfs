@@ -58,6 +58,7 @@ def test_setup_cli_dev_non_interactive(tmp_path: Path) -> None:
         ],
     )
     assert result.exit_code == 0, result.stdout
+    assert "_____     ____" in result.stdout
     cfg = load_config(config_path)
     assert cfg.tenant.id == "dev-local"
     assert cfg.aws.deploy.enabled is False

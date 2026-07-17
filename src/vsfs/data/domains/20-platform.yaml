@@ -1,0 +1,13 @@
+domains:
+  - id: auth
+    label: Auth
+    order: 30
+    cli_module: vsfs.commands.auth
+  - id: infra
+    label: Infrastructure
+    order: 40
+    cli_module: vsfs.commands.infra
+  - id: scanning
+    label: Scanning
+    order: 50
+    cli_module: vsfs.commands.scanning

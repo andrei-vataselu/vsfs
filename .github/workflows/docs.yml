@@ -30,10 +30,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Install dependencies
-        run: pip install -e .
+        run: uv pip install --system -e .
       - name: Build versioned docs site
         shell: bash
         run: |
@@ -59,16 +66,23 @@ jobs:
             worktree_dir="$(mktemp -d)"
 
             git worktree add --detach "$worktree_dir" "$ref"
+
+            if [ ! -f "$worktree_dir/website/package.json" ]; then
+              echo "Skipping $ref -> $target (no Astro website/ project in this ref)"
+              git worktree remove "$worktree_dir" --force
+              rm -rf "$worktree_dir"
+              return 0
+            fi
+
             (
               cd "$worktree_dir"
               python src/scripts/generate-docs.py
+              npm --prefix website ci
+              DOCS_BASE="/Version-Shift-Forecasting-System/$target/" npm --prefix website run build
             )
 
             mkdir -p "_site/$target"
-            cp "$worktree_dir/docs/index.html" "_site/$target/index.html"
-            cp "$worktree_dir/docs/STATUS.md" "_site/$target/STATUS.md"
-            cp -R "$worktree_dir/docs/commands" "_site/$target/commands"
-            cp -R "$worktree_dir/docs/static" "_site/$target/static"
+            cp -R "$worktree_dir/website/dist/." "_site/$target/"
 
             git worktree remove "$worktree_dir" --force
             rm -rf "$worktree_dir"
@@ -90,13 +104,7 @@ jobs:
               latest_release_ref="$ref"
             done <<< "$release_refs"
 
-            latest_release_branch="${latest_release_ref#origin/}"
-            latest_release_slug="$(branch_path_slug "$latest_release_branch")"
-            mkdir -p "_site/latest-release"
-            cp "_site/branches/$latest_release_slug/index.html" "_site/latest-release/index.html"
-            cp "_site/branches/$latest_release_slug/STATUS.md" "_site/latest-release/STATUS.md"
-            cp -R "_site/branches/$latest_release_slug/commands" "_site/latest-release/commands"
-            cp -R "_site/branches/$latest_release_slug/static" "_site/latest-release/static"
+            build_ref_docs "$latest_release_ref" "latest-release"
           fi
 
           if [ "${GITHUB_EVENT_NAME}" = "release" ] && [ -n "${{ github.event.release.tag_name }}" ]; then
@@ -163,6 +171,9 @@ jobs:
           release_escaped=$(printf '%s' "$release_entries" | sed 's/[&/]/\\&/g')
           sed -i "s/__BRANCH_LINKS__/$branch_escaped/" _site/index.html
           sed -i "s/__RELEASE_LINKS__/$release_escaped/" _site/index.html
+
+          # Disable Jekyll so GitHub Pages serves Astro's _astro/ asset folders.
+          touch _site/.nojekyll
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

@@ -6,12 +6,10 @@ from typing import Any
 
 from rich.console import Console
 
-from vsfs.core.paths import contributor_tool_script
+from vsfs.helpers.paths import contributor_tool_script
 
 
 class HostPlatform(ABC):
-    """OS-specific host behavior (stdio, console, contributor tools)."""
-
     @property
     @abstractmethod
     def name(self) -> str:
@@ -43,8 +41,6 @@ class HostPlatform(ABC):
 
 
 class HostPlatformFactory(ABC):
-    """Abstract factory for host platform implementations."""
-
     @abstractmethod
     def create_platform(self) -> HostPlatform:
         """Build the platform adapter for the current runtime."""

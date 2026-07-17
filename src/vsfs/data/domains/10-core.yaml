@@ -1,0 +1,9 @@
+domains:
+  - id: setup
+    label: Setup
+    order: 10
+    cli_module: vsfs.commands.setup
+  - id: meta
+    label: Meta
+    order: 20
+    cli_module: vsfs.commands.meta

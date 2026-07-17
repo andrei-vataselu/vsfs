@@ -1,6 +1,4 @@
-﻿#!/usr/bin/env python3
-"""Validate release git tags and release/v* production branches."""
-
+﻿
 from __future__ import annotations
 
 import argparse

@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 jobs:
   ci:
@@ -24,16 +25,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
       - name: Install dependencies
-        run: pip install -e ".[dev]"
+        run: uv sync --locked
       - name: Resolve release version from branch
         id: version
         run: |
-          TAG=$(python src/scripts/validate-release-tag.py --from-branch "${GITHUB_REF_NAME}")
+          TAG=$(uv run python src/scripts/validate-release-tag.py --from-branch "${GITHUB_REF_NAME}")
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "Release branch ${GITHUB_REF_NAME} -> ${TAG}"
       - name: Validate release version
-        run: python src/scripts/validate-release-tag.py "${{ steps.version.outputs.tag }}"
+        run: uv run python src/scripts/validate-release-tag.py "${{ steps.version.outputs.tag }}"
       - name: Tag release commit
         run: |
           TAG="${{ steps.version.outputs.tag }}"
@@ -45,10 +50,14 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git tag "$TAG"
           git push origin "$TAG"
-      - name: Install build tools
-        run: pip install build hatchling hatch-vcs
-      - name: Build wheel
-        run: python -m build
+      - name: Build distribution
+        run: uv build
+      - name: Upload distribution artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/*
+          if-no-files-found: error
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
@@ -57,3 +66,21 @@ jobs:
           files: dist/*
           generate_release_notes: true
           fail_on_unmatched_files: true
+
+  publish-pypi:
+    name: Publish to PyPI
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+      - name: Collect distribution files
+        run: |
+          mkdir -p upload-dist
+          find dist -type f \( -name "*.whl" -o -name "*.tar.gz" \) -exec cp {} upload-dist/ \;
+          ls -la upload-dist
+      - name: Publish package distributions to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: upload-dist

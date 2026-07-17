@@ -1,29 +1,5 @@
-domains:
-  - id: setup
-    label: Setup
-    order: 10
-    cli_module: vsfs.commands.setup
-  - id: meta
-    label: Meta
-    order: 20
-    cli_module: vsfs.commands.meta
-  - id: auth
-    label: Auth
-    order: 30
-    cli_module: vsfs.commands.auth
-  - id: infra
-    label: Infrastructure
-    order: 40
-    cli_module: vsfs.commands.infra
-  - id: scanning
-    label: Scanning
-    order: 50
-    cli_module: vsfs.commands.scanning
-  - id: agents
-    label: Agents
-    order: 60
-    cli_module: vsfs.commands.agents
-  - id: governance
-    label: Governance
-    order: 70
-    cli_module: vsfs.commands.governance
+sources:
+  - domains/10-core.yaml
+  - domains/20-platform.yaml
+  - domains/30-intelligence.yaml
+domains: []

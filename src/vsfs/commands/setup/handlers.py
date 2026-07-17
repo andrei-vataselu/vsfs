@@ -13,8 +13,6 @@ from vsfs.core.events import ConfigValidated
 
 @dataclass
 class ValidateConfigHandler:
-    """Validate vsfs.yaml against the schema."""
-
     ctx: AppContext
     console: Console
 

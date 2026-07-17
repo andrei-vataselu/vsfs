@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-"""Start local Neo4j for VSFS development via Docker Compose."""
-
 from __future__ import annotations
 
 import os
@@ -8,8 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _paths import DEV_DIR  # noqa: E402
+DEV_DIR = Path(__file__).resolve().parents[1] / "dev"
 
 
 def _load_env_file(path: Path) -> None:
@@ -31,7 +27,7 @@ def main() -> int:
     try:
         subprocess.run(["docker", "compose", "up", "-d"], cwd=DEV_DIR, check=True)
     except FileNotFoundError:
-        print("docker not found — install Docker Desktop or Docker Engine", file=sys.stderr)
+        print("docker not found - install Docker Desktop or Docker Engine", file=sys.stderr)
         return 1
     print("Neo4j: http://localhost:7474 (bolt://localhost:7687)")
     return 0

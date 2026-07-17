@@ -1,5 +1,3 @@
-#!/usr/bin/env python3
-"""Hot-reload dev loop: re-run checks when project files are saved."""
 
 from __future__ import annotations
 
@@ -10,8 +8,7 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _paths import REPO_ROOT  # noqa: E402
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 DEFAULT_PATHS = (
     REPO_ROOT / "src" / "vsfs",
@@ -38,7 +35,7 @@ def _watch_loop(paths: tuple[Path, ...], command: list[str], debounce_ms: int) -
     except ImportError:
         print(
             "watchfiles is required for hot reload. Install dev deps:\n"
-            '  py -m pip install -e ".[dev]"',
+            "  uv sync",
             file=sys.stderr,
         )
         return 1

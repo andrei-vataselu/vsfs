@@ -1,0 +1,9 @@
+domains:
+  - id: agents
+    label: Agents
+    order: 60
+    cli_module: vsfs.commands.agents
+  - id: governance
+    label: Governance
+    order: 70
+    cli_module: vsfs.commands.governance

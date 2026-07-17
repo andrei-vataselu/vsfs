@@ -8,8 +8,6 @@ from vsfs.configuration.writer import write_config
 
 
 class ConfigReaderGateway:
-    """Adapter for tenant configuration reads (dependency inversion)."""
-
     def resolve(self, explicit: Path | None = None) -> Path:
         return resolve_config_path(explicit)
 

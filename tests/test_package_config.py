@@ -91,3 +91,229 @@ domains:
     container = AppContainer(loader, observe_events=False)
     records = container.command_catalog.list_commands()
     assert records[0].domain == "custom-domain"
+
+
+def test_source_manifest_cycle_is_rejected(tmp_path) -> None:
+    data_root = tmp_path / "data"
+    data_root.mkdir()
+    (data_root / "a.yaml").write_text(
+        "sources:\n"
+        "  - b.yaml\n"
+        "commands: []\n",
+        encoding="utf-8",
+    )
+    (data_root / "b.yaml").write_text(
+        "sources:\n"
+        "  - a.yaml\n"
+        "commands: []\n",
+        encoding="utf-8",
+    )
+    loader = PackageDataLoader(fallback_root=data_root, local_only=True)
+    with pytest.raises(ValueError, match="source cycle"):
+        loader.load_yaml_with_list_sources("a.yaml", "commands")
+
+
+def test_command_registry_supports_source_manifest(tmp_path) -> None:
+        data_root = tmp_path / "data"
+        data_root.mkdir()
+        (data_root / "catalog-policy.yaml").write_text(
+                "catalog:\n"
+                "  valid_statuses: [implemented]\n"
+                "  fallback_domain: other\n"
+                "  prefix_rules: []\n"
+                "  suggestion:\n"
+                "    max_matches: 1\n"
+                "    cutoff: 0.5\n"
+                "  status_styles: {}\n",
+                encoding="utf-8",
+        )
+        (data_root / "command-registry.yaml").write_text(
+                "sources:\n"
+                "  - command-registry/base.yaml\n"
+                "  - command-registry/extra.yaml\n"
+                "commands: []\n",
+                encoding="utf-8",
+        )
+        command_dir = data_root / "command-registry"
+        command_dir.mkdir()
+        (command_dir / "base.yaml").write_text(
+                "commands:\n"
+                "  - command: alpha\n"
+                "    domain: setup\n"
+                "    status: implemented\n"
+                "    description: alpha\n",
+                encoding="utf-8",
+        )
+        (command_dir / "extra.yaml").write_text(
+                "commands:\n"
+                "  - command: beta\n"
+                "    domain: setup\n"
+                "    status: implemented\n"
+                "    description: beta\n",
+                encoding="utf-8",
+        )
+        (data_root / "domains.yaml").write_text(
+                "domains:\n"
+                "  - id: setup\n"
+                "    label: Setup\n"
+                "    order: 1\n"
+                "    cli_module: vsfs.commands.setup\n",
+                encoding="utf-8",
+        )
+        (data_root / "setup-defaults.yaml").write_text(
+                "profiles:\n  dev:\n    tenant_id: x\n",
+                encoding="utf-8",
+        )
+
+        loader = PackageDataLoader(fallback_root=data_root, local_only=True)
+        container = AppContainer(loader, observe_events=False)
+        commands = [record.command for record in container.command_catalog.list_commands()]
+        assert commands == ["alpha", "beta"]
+
+
+def test_domains_support_source_manifest(tmp_path) -> None:
+        data_root = tmp_path / "data"
+        data_root.mkdir()
+        (data_root / "catalog-policy.yaml").write_text(
+                "catalog:\n"
+                "  valid_statuses: [implemented]\n"
+                "  fallback_domain: other\n"
+                "  prefix_rules: []\n"
+                "  suggestion:\n"
+                "    max_matches: 1\n"
+                "    cutoff: 0.5\n"
+                "  status_styles: {}\n",
+                encoding="utf-8",
+        )
+        (data_root / "command-registry.yaml").write_text(
+                "commands:\n"
+                "  - command: alpha\n"
+                "    domain: alpha\n"
+                "    status: implemented\n"
+                "    description: alpha\n",
+                encoding="utf-8",
+        )
+        (data_root / "domains.yaml").write_text(
+                "sources:\n"
+                "  - domains/10-alpha.yaml\n"
+                "  - domains/20-beta.yaml\n"
+                "domains: []\n",
+                encoding="utf-8",
+        )
+        domain_dir = data_root / "domains"
+        domain_dir.mkdir()
+        (domain_dir / "10-alpha.yaml").write_text(
+                "domains:\n"
+                "  - id: alpha\n"
+                "    label: Alpha\n"
+                "    order: 10\n"
+                "    cli_module: vsfs.commands.meta\n",
+                encoding="utf-8",
+        )
+        (domain_dir / "20-beta.yaml").write_text(
+                "domains:\n"
+                "  - id: beta\n"
+                "    label: Beta\n"
+                "    order: 20\n"
+                "    cli_module: vsfs.commands.meta\n",
+                encoding="utf-8",
+        )
+        (data_root / "setup-defaults.yaml").write_text(
+                "profiles:\n  dev:\n    tenant_id: x\n",
+                encoding="utf-8",
+        )
+
+        loader = PackageDataLoader(fallback_root=data_root, local_only=True)
+        container = AppContainer(loader, observe_events=False)
+        domain_ids = [domain.id for domain in container.domain_registry.list_domains()]
+        assert domain_ids == ["alpha", "beta"]
+
+
+def test_duplicate_domains_are_rejected(tmp_path) -> None:
+        data_root = tmp_path / "data"
+        data_root.mkdir()
+        (data_root / "catalog-policy.yaml").write_text(
+                "catalog:\n"
+                "  valid_statuses: [implemented]\n"
+                "  fallback_domain: other\n"
+                "  prefix_rules: []\n"
+                "  suggestion:\n"
+                "    max_matches: 1\n"
+                "    cutoff: 0.5\n"
+                "  status_styles: {}\n",
+                encoding="utf-8",
+        )
+        (data_root / "command-registry.yaml").write_text(
+                "commands:\n"
+                "  - command: alpha\n"
+                "    domain: alpha\n"
+                "    status: implemented\n"
+                "    description: alpha\n",
+                encoding="utf-8",
+        )
+        (data_root / "domains.yaml").write_text(
+                "domains:\n"
+                "  - id: alpha\n"
+                "    label: Alpha\n"
+                "    order: 10\n"
+                "    cli_module: vsfs.commands.meta\n"
+                "  - id: alpha\n"
+                "    label: Alpha2\n"
+                "    order: 20\n"
+                "    cli_module: vsfs.commands.meta\n",
+                encoding="utf-8",
+        )
+        (data_root / "setup-defaults.yaml").write_text(
+                "profiles:\n  dev:\n    tenant_id: x\n",
+                encoding="utf-8",
+        )
+
+        loader = PackageDataLoader(fallback_root=data_root, local_only=True)
+        container = AppContainer(loader, observe_events=False)
+        with pytest.raises(ValueError, match="duplicate domain id"):
+                container.domain_registry.list_domains()
+
+
+def test_duplicate_commands_are_rejected(tmp_path) -> None:
+        data_root = tmp_path / "data"
+        data_root.mkdir()
+        (data_root / "catalog-policy.yaml").write_text(
+                "catalog:\n"
+                "  valid_statuses: [implemented]\n"
+                "  fallback_domain: other\n"
+                "  prefix_rules: []\n"
+                "  suggestion:\n"
+                "    max_matches: 1\n"
+                "    cutoff: 0.5\n"
+                "  status_styles: {}\n",
+                encoding="utf-8",
+        )
+        (data_root / "command-registry.yaml").write_text(
+                "commands:\n"
+                "  - command: alpha\n"
+                "    domain: alpha\n"
+                "    status: implemented\n"
+                "    description: alpha\n"
+                "  - command: alpha\n"
+                "    domain: alpha\n"
+                "    status: implemented\n"
+                "    description: alpha2\n",
+                encoding="utf-8",
+        )
+        (data_root / "domains.yaml").write_text(
+                "domains:\n"
+                "  - id: alpha\n"
+                "    label: Alpha\n"
+                "    order: 10\n"
+                "    cli_module: vsfs.commands.meta\n",
+                encoding="utf-8",
+        )
+        (data_root / "setup-defaults.yaml").write_text(
+                "profiles:\n  dev:\n    tenant_id: x\n",
+                encoding="utf-8",
+        )
+
+        loader = PackageDataLoader(fallback_root=data_root, local_only=True)
+        container = AppContainer(loader, observe_events=False)
+        with pytest.raises(ValueError, match="duplicate command"):
+                container.command_catalog.list_commands()

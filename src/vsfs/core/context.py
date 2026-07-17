@@ -5,11 +5,14 @@ from pathlib import Path
 
 from vsfs.configuration.schema import VsfsConfig
 from vsfs.core.command_catalog import CatalogPolicyService, CommandCatalog, DomainRegistry
-from vsfs.core.events import EventBus
+from vsfs.core.events import CommandHistorySubscriber, EventBus
 from vsfs.core.package_data import PackageDataLoader
 from vsfs.core.protocols import ConfigReaderPort, ConfigWriterPort, PackageDataSource
 from vsfs.core.setup_defaults import SetupDefaultsService
 from vsfs.infrastructure.config_gateways import ConfigReaderGateway, ConfigWriterGateway
+import os
+from vsfs.helpers.environment import dev_mode_active
+from vsfs.core.events import LoggingEventSubscriber
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,6 +27,7 @@ class AppContext:
     config_reader: ConfigReaderPort
     config_writer: ConfigWriterPort
     events: EventBus
+    command_history: CommandHistorySubscriber
 
     @classmethod
     def bootstrap(
@@ -35,12 +39,9 @@ class AppContext:
         package_data = loader or PackageDataLoader()
         catalog_policy = CatalogPolicyService(package_data)
         events = EventBus()
+        command_history = CommandHistorySubscriber()
+        events.subscribe(command_history)
         if observe_events:
-            import os
-
-            from vsfs.core.environment import dev_mode_active
-            from vsfs.core.events import LoggingEventSubscriber
-
             enabled = dev_mode_active(False) or os.environ.get("VSFS_OBSERVE", "").lower() in (
                 "1",
                 "true",
@@ -56,6 +57,7 @@ class AppContext:
             config_reader=ConfigReaderGateway(),
             config_writer=ConfigWriterGateway(),
             events=events,
+            command_history=command_history,
         )
 
     def resolve_config_path(self, explicit: Path | None) -> Path:

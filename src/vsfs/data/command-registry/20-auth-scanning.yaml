@@ -1,0 +1,19 @@
+commands:
+  - command: login
+    domain: auth
+    status: stub
+    planned_version: "0.2.0"
+    description: Authenticate to cloud providers and VSFS services.
+    notes: Stub only; no credential flow yet.
+  - command: scan
+    domain: scanning
+    status: stub
+    planned_version: "0.2.0"
+    description: Scan repositories for API surface and schema artifacts.
+    notes: Stub only.
+  - command: watch
+    domain: scanning
+    status: stub
+    planned_version: "0.2.0"
+    description: Monitor repositories on a schedule for API changes.
+    notes: Stub only.

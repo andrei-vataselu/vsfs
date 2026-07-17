@@ -4,7 +4,6 @@ from vsfs.core.platform.base import HostPlatform
 
 
 class GenericHostPlatform(HostPlatform):
-    """Fallback for unknown OS families; behaves like Unix."""
 
     @property
     def name(self) -> str:

@@ -9,7 +9,6 @@ from vsfs.core.platform.windows import WindowsHostPlatform
 
 
 class SystemHostPlatformFactory(HostPlatformFactory):
-    """Selects a concrete host platform from ``sys.platform``."""
 
     def create_platform(self) -> HostPlatform:
         if sys.platform == "win32":

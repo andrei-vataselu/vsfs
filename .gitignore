@@ -98,10 +98,14 @@ aws/packaged/
 src/aws/packaged/
 *.zip
 
-# Generated docs artifacts (produced by CI)
-docs/index.html
+# Generated docs artifacts (produced by generate-docs.py / CI)
 docs/STATUS.md
-docs/.nojekyll
+
+# Astro / Starlight docs site build output and generated content
+website/node_modules/
+website/dist/
+website/.astro/
+website/src/content/docs/
 
 # Local Docker overrides (optional per-machine compose tweaks)
 docker-compose.override.yml

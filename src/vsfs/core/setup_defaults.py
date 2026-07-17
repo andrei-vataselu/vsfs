@@ -5,8 +5,6 @@ from vsfs.core.protocols import PackageDataSource
 
 
 class SetupDefaultsService:
-    """Loads setup wizard defaults from packaged YAML profiles."""
-
     def __init__(
         self,
         loader: PackageDataSource,
@@ -42,6 +40,11 @@ class SetupDefaultsService:
         if not isinstance(raw, dict):
             raise ValueError("setup-defaults.yaml 'defaults' must be a mapping")
         return self._parse_profile(raw)
+
+    def create_environment_profile(self, *, dev: bool) -> SetupDefaultsProfile:
+        if dev:
+            return self.profile("dev")
+        return self.base_defaults()
 
     def dev_defaults(self) -> dict[str, object]:
         return self.profile("dev").as_dict()

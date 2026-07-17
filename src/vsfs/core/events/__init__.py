@@ -1,5 +1,9 @@
 from vsfs.core.events.bus import EventBus, EventSubscriber
-from vsfs.core.events.subscribers import LoggingEventSubscriber
+from vsfs.core.events.subscribers import (
+    CommandExecutionRecord,
+    CommandHistorySubscriber,
+    LoggingEventSubscriber,
+)
 from vsfs.core.events.types import (
     CommandFailed,
     CommandFinished,
@@ -17,6 +21,8 @@ __all__ = [
     "CommandStarted",
     "ConfigValidated",
     "ConfigWritten",
+    "CommandExecutionRecord",
+    "CommandHistorySubscriber",
     "DomainEvent",
     "EventBus",
     "EventSubscriber",

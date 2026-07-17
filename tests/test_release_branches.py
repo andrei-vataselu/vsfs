@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from vsfs.core.release_branches import (
+from vsfs.helpers.release_branches import (
     latest_release_branch_name,
     tag_from_release_branch,
 )

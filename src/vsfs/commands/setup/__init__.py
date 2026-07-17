@@ -3,10 +3,11 @@ from __future__ import annotations
 from pathlib import Path
 
 import typer
+from vsfs.commands._banner import turtle_banner
 from vsfs.core.console import cli_console
 from vsfs.core.context import AppContext
-from vsfs.core.environment import contributor_workspace_available, dev_mode_active
-from vsfs.core.paths import DEV_DIR
+from vsfs.helpers.environment import contributor_workspace_available, dev_mode_active
+from vsfs.helpers.paths import DEV_DIR
 from vsfs.core.platform import contributor_script
 from vsfs.core.events.lifecycle import observe_command
 from rich.panel import Panel
@@ -76,6 +77,7 @@ def register(app: typer.Typer, ctx: AppContext) -> None:
         ),
     ) -> None:
         """Interactive or scripted setup wizard for vsfs.yaml."""
+        console.print(turtle_banner("VSFS Setup"))
         target = ctx.resolve_config_path(config_path)
         opts = SetupWizardOptions(
             config_path=target,

@@ -1,0 +1,37 @@
+commands:
+  - command: setup
+    domain: setup
+    status: implemented
+    planned_version: null
+    description: Create or update vsfs.yaml interactively or non-interactively.
+    notes: null
+  - command: validate
+    domain: setup
+    status: implemented
+    planned_version: null
+    description: Validate vsfs.yaml against the VSFS configuration schema.
+    notes: null
+  - command: version
+    domain: meta
+    status: implemented
+    planned_version: null
+    description: Show VSFS version, Python runtime, and install metadata.
+    notes: null
+  - command: status
+    domain: meta
+    status: implemented
+    planned_version: null
+    description: Show implementation status of all CLI commands from the registry.
+    notes: null
+  - command: help
+    domain: meta
+    status: implemented
+    planned_version: null
+    description: Overview of VSFS commands and contributor hints.
+    notes: null
+  - command: recent
+    domain: meta
+    status: implemented
+    planned_version: null
+    description: Show recent command pass/fail executions and errors from event history.
+    notes: Includes in-memory periodic cleanup to avoid unbounded growth.

@@ -14,8 +14,6 @@ from vsfs.core.protocols import PackageDataSource
 
 
 class CatalogPolicyService:
-    """Loads catalog validation and presentation policy from YAML."""
-
     def __init__(
         self,
         loader: PackageDataSource,
@@ -53,8 +51,6 @@ class CatalogPolicyService:
 
 
 class DomainRegistry:
-    """Loads CLI domain metadata and registration order from YAML."""
-
     def __init__(
         self,
         loader: PackageDataSource,
@@ -71,17 +67,24 @@ class DomainRegistry:
         if self._domains is not None:
             return self._domains
 
-        raw_items = self._loader.load_yaml(self._domains_path).get("domains", [])
+        raw_items = self._loader.load_yaml_with_list_sources(self._domains_path, "domains").get(
+            "domains", []
+        )
         if not isinstance(raw_items, list):
             raise ValueError("domains.yaml must contain a top-level 'domains' list")
 
         domains: list[DomainDefinition] = []
+        seen_ids: set[str] = set()
         for entry in raw_items:
             if not isinstance(entry, dict):
                 raise ValueError("each domain entry must be a mapping")
+            domain_id = str(entry["id"]).strip()
+            if domain_id in seen_ids:
+                raise ValueError(f"duplicate domain id: {domain_id!r}")
+            seen_ids.add(domain_id)
             domains.append(
                 DomainDefinition(
-                    id=str(entry["id"]).strip(),
+                    id=domain_id,
                     label=str(entry.get("label", entry["id"])).strip(),
                     order=int(entry.get("order", 0)),
                     cli_module=str(entry["cli_module"]).strip(),
@@ -95,8 +98,6 @@ class DomainRegistry:
 
 
 class CommandCatalog:
-    """Command registry service backed by packaged YAML."""
-
     def __init__(
         self,
         loader: PackageDataSource,
@@ -128,16 +129,20 @@ class CommandCatalog:
             return self._records
 
         policy = self._policy_service.get_policy()
-        raw = self._loader.load_yaml(self._registry_path)
+        raw = self._loader.load_yaml_with_list_sources(self._registry_path, "commands")
         items = raw.get("commands")
         if not isinstance(items, list):
             raise ValueError("command-registry.yaml must contain a top-level 'commands' list")
 
         records: list[CommandRecord] = []
+        seen_commands: set[str] = set()
         for entry in items:
             if not isinstance(entry, dict):
                 raise ValueError("each command entry must be a mapping")
             command = str(entry["command"]).strip()
+            if command in seen_commands:
+                raise ValueError(f"duplicate command: {command!r}")
+            seen_commands.add(command)
             status = str(entry["status"]).strip()
             if status not in policy.valid_statuses:
                 raise ValueError(f"invalid status for {command!r}: {status}")

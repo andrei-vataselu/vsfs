@@ -1,7 +1,17 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime
+
 from vsfs.core.container import get_container, reset_container
-from vsfs.core.events import ConfigWritten, EventBus, EventSubscriber
+from vsfs.core.events import (
+    CommandFailed,
+    CommandFinished,
+    CommandHistorySubscriber,
+    CommandStarted,
+    ConfigWritten,
+    EventBus,
+    EventSubscriber,
+)
 from vsfs.core.events.types import DomainEvent
 
 
@@ -39,3 +49,21 @@ def test_setup_publishes_config_written_event(tmp_path) -> None:
     )
     run_setup_wizard(opts, ctx=container.context)
     assert any(isinstance(event, ConfigWritten) for event in recorder.events)
+
+
+def test_command_history_subscriber_records_pass_and_fail() -> None:
+    history = CommandHistorySubscriber(retention_minutes=60, prune_every=1)
+    now = datetime.now(UTC)
+
+    history.on_event(CommandStarted(command="status", timestamp=now))
+    history.on_event(CommandFinished(command="status", exit_code=0, timestamp=now))
+    history.on_event(CommandStarted(command="scan", timestamp=now))
+    history.on_event(CommandFailed(command="scan", error="boom", timestamp=now))
+
+    recent = history.recent(limit=10)
+    assert len(recent) == 2
+    assert recent[0].command == "scan"
+    assert recent[0].passed is False
+    assert recent[0].error == "boom"
+    assert recent[1].command == "status"
+    assert recent[1].passed is True

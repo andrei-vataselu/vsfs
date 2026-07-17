@@ -1,0 +1,13 @@
+#!/bin/sh
+# Auto-sync the uv environment after `git pull` / `git merge` so the virtualenv
+# always matches pyproject.toml + uv.lock. Never blocks the git op.
+
+# Make uv discoverable even if it was installed after the shell started.
+case ":$PATH:" in
+  *":$HOME/.local/bin:"*) ;;
+  *) PATH="$HOME/.local/bin:$PATH" ;;
+esac
+export PATH
+
+command -v uv >/dev/null 2>&1 || exit 0
+uv sync || true

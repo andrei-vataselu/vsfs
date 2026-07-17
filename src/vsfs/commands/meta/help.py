@@ -5,12 +5,14 @@ from dataclasses import dataclass
 from io import StringIO
 
 import typer
+from rich.align import Align
 from rich.panel import Panel
 from rich.table import Table
 
+from vsfs.commands._banner import turtle_banner
 from vsfs.core.console import cli_console
 from vsfs.core.context import AppContext
-from vsfs.core.environment import contributor_dev_readme_path, contributor_workspace_available
+from vsfs.helpers.environment import contributor_dev_readme_path, contributor_workspace_available
 from vsfs.core.platform import contributor_script
 from vsfs.core.events.lifecycle import observe_command
 
@@ -21,18 +23,9 @@ console = cli_console()
 class HelpCommandHandler:
     ctx: AppContext
 
-    def render(self, dev: bool) -> str:
-        buffer = StringIO()
-        out = cli_console(file=buffer, force_terminal=False, width=120)
-
-        out.print(
-            Panel(
-                "Version Shift Forecasting System (VSFS) analyzes API and schema changes, "
-                "maps them to your repositories, and explains impact using graph storage and agents.",
-                title="VSFS",
-                border_style="cyan",
-            )
-        )
+    def _render_into(self, out, dev: bool) -> None:
+        out.print(turtle_banner())
+        out.print()
 
         top_level = [
             record
@@ -47,14 +40,18 @@ class HelpCommandHandler:
             rows = by_domain.get(domain.id)
             if not rows:
                 continue
-            table = Table(title=domain.label, show_header=True, header_style="bold")
+            out.print(Align.center(f"[dim]──────── {domain.label} ────────[/dim]"))
+            table = Table(show_header=True, header_style="bold")
             table.add_column("Command")
             table.add_column("Description")
             for command, description in sorted(rows):
                 table.add_row(command, description)
-            out.print(table)
+            out.print(Align.center(table))
+            out.print()
 
         more_lines = ["Run vsfs <command> --help for flags and examples."]
+        more_lines.append("Repo: https://github.com/andrei-vataselu/vsfs")
+        more_lines.append("Documentation: https://andrei-vataselu.github.io/Version-Shift-Forecasting-System/")
         if dev and contributor_workspace_available():
             readme = contributor_dev_readme_path()
             dev_readme = str(readme) if readme else "src/dev/README.md"
@@ -67,14 +64,18 @@ class HelpCommandHandler:
                     "  Config: vsfs setup --dev (see src/dev/vsfs.yaml)",
                 ]
             )
-        out.print(
-            Panel(
-                "\n".join(more_lines),
-                title="More help",
-                border_style="dim",
-            )
-        )
+        out.print()
+        out.print(Align.center(Panel.fit("\n".join(more_lines), title="More help", border_style="dim")))
+
+    def render(self, dev: bool) -> str:
+        buffer = StringIO()
+        out = cli_console(file=buffer, force_terminal=False, width=120)
+        self._render_into(out, dev=dev)
         return buffer.getvalue()
+
+
+    def print(self, dev: bool) -> None:
+        self._render_into(console, dev=dev)
 
 
 def render_help_text(dev: bool, ctx: AppContext | None = None) -> str:
@@ -97,4 +98,4 @@ def register(app: typer.Typer, ctx: AppContext) -> None:
         ),
     ) -> None:
         """Overview of VSFS commands."""
-        console.print(handler.render(dev=dev))
+        handler.print(dev=dev)

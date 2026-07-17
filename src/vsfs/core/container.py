@@ -9,8 +9,6 @@ from vsfs.core.protocols import PackageDataSource
 
 
 class AppContainer:
-    """Composition root — builds AppContext and registers CLI commands."""
-
     def __init__(
         self,
         loader: PackageDataSource | None = None,
@@ -22,8 +20,7 @@ class AppContainer:
     @property
     def context(self) -> AppContext:
         return self._context
-
-    # Backward-compatible service accessors for scripts/tests
+    
     @property
     def package_data(self) -> PackageDataSource:
         return self._context.package_data

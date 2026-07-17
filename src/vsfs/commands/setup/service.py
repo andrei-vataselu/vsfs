@@ -65,11 +65,7 @@ class SetupWizardService:
         return cfg
 
     def _prompt_interactive(self, working: SetupWizardOptions) -> None:
-        base = (
-            self.setup_defaults.profile("dev").as_dict()
-            if working.dev
-            else self.setup_defaults.base_defaults().as_dict()
-        )
+        base = self.setup_defaults.create_environment_profile(dev=working.dev).as_dict()
         working.tenant_id = typer.prompt(
             "Tenant ID",
             default=working.tenant_id or str(base.get("tenant_id", "my-tenant")),
@@ -98,11 +94,7 @@ class SetupWizardService:
         working.repos = _prompt_repos_interactive()
 
     def _build_config(self, opts: SetupWizardOptions) -> VsfsConfig:
-        defaults = (
-            self.setup_defaults.profile("dev").as_dict()
-            if opts.dev
-            else self.setup_defaults.base_defaults().as_dict()
-        )
+        defaults = self.setup_defaults.create_environment_profile(dev=opts.dev).as_dict()
         tenant_id = opts.tenant_id or str(defaults.get("tenant_id", "my-tenant"))
         tenant_name = opts.tenant_name or str(defaults.get("tenant_name", tenant_id))
         neo4j_uri = opts.neo4j_uri or str(defaults.get("neo4j_uri", "bolt://localhost:7687"))
